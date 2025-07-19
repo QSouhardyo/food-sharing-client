@@ -29,7 +29,7 @@ const Featured = () => {
 
             <div className="flex justify-center mt-16">
                 <button className="bg-blue-700 px-7 py-3 text-lg hover:cursor-pointer rounded-lg text-white outline-none btn-lg hover:scale-105 transition-transform">
-                    <Link to={`/all-groups`}>Show All</Link>
+                    <Link to={`/available-foods`}>Show All</Link>
                 </button>
             </div>
         </div>
