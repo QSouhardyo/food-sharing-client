@@ -7,8 +7,10 @@ const Header = () => {
 
     const handleLogout = () => {
         logOut()
-            .then(() => console.log("Logged out"))
-            .catch(err => console.error(err));
+            // .then(() => console.log("Logged out"))
+            .catch(err => {
+                // console.error(err)
+            });
     };
 
     const navLinks = (

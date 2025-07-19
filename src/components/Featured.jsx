@@ -9,7 +9,7 @@ const Featured = () => {
     useEffect(() => {
         axios.get('http://localhost:5000/featured-foods')
             .then(res => setFeatured(res.data))
-            .catch(err => console.error("Failed to fetch featured books", err));
+            .catch(err => console.err("Failed to fetch featured foods", err));
     }, []);
 
     return (

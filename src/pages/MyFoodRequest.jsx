@@ -21,7 +21,7 @@ const MyFoodRequest = () => {
                 setRequestedFoods(res.data);
             })
             .catch((err) => {
-                console.error("Failed to fetch requested foods:", err);
+                // console.error("Failed to fetch requested foods:", err);
             })
             .finally(() => setLoading(false));
     }, [user, authToken]);
