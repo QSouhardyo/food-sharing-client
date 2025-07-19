@@ -11,34 +11,43 @@ import {
 } from "firebase/auth";
 import { createContext, useEffect, useState } from "react";
 import { auth } from "../firebase/firebase.config";
-// import app from "../firebase/firebase.config";
 
 export const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
-
-    const [user, setUser] = useState({});
+    const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [authToken, setAuthToken] = useState(localStorage.getItem("authToken") || null);
 
-    const createUser = (email, password) => {
-        return createUserWithEmailAndPassword(auth, email, password);
+    // Create user with email and password
+    const createUser = async (email, password) => {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const token = await userCredential.user.getIdToken();
+        localStorage.setItem("authToken", token);
+        setAuthToken(token);
+        return userCredential;
     };
 
-    const signIn = (email, password) => {
-        return signInWithEmailAndPassword(auth, email, password);
+    // Sign in with email and password
+    const signIn = async (email, password) => {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const token = await userCredential.user.getIdToken();
+        localStorage.setItem("authToken", token);
+        setAuthToken(token);
+        return userCredential;
     };
 
+    // Google sign-in
     const googleProvider = new GoogleAuthProvider();
-
-    const googleSignIn = () => {
-        return signInWithPopup(auth, googleProvider);
+    const googleSignIn = async () => {
+        const userCredential = await signInWithPopup(auth, googleProvider);
+        const token = await userCredential.user.getIdToken();
+        localStorage.setItem("authToken", token);
+        setAuthToken(token);
+        return userCredential;
     };
 
-    // const updateUser = (userInfo) => {
-    //     return updateProfile(auth.currentUser, userInfo);
-    // };
-
-
+    // Update user profile
     const updateUser = (name, photo) => {
         return updateProfile(auth.currentUser, {
             displayName: name,
@@ -46,35 +55,47 @@ const AuthProvider = ({ children }) => {
         });
     };
 
+    // Remove user
     const removeUser = (user) => {
         return deleteUser(user);
     };
 
-    const logOut = () => {
+    // Log out
+    const logOut = async () => {
+        localStorage.removeItem("authToken");
+        setAuthToken(null);
         return signOut(auth);
     };
 
+    // Monitor auth state
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            console.log("🚀 ~ unsubscribe ~ currentUser:", currentUser)
+        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+            console.log("🚀 ~ unsubscribe ~ currentUser:", currentUser);
             setUser(currentUser);
-
-            axios.get("http://localhost:5000", {
-                headers: {
-                    Authorization: `Bearer ${currentUser?.accessToken}`
-                }
-            })
-
+            if (currentUser) {
+                const token = await currentUser.getIdToken();
+                localStorage.setItem("authToken", token);
+                setAuthToken(token);
+                axios.get("http://localhost:5000", {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }).catch((error) => {
+                    console.error("Axios error:", error);
+                });
+            } else {
+                localStorage.removeItem("authToken");
+                setAuthToken(null);
+            }
             setLoading(false);
         });
-        return () => {
-            unsubscribe();
-        };
+        return () => unsubscribe();
     }, []);
 
     const authInfo = {
         user,
         loading,
+        authToken,
         createUser,
         signIn,
         setUser,

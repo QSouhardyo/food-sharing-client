@@ -3,7 +3,7 @@ import axios from "axios";
 import { AuthContext } from "../providers/AuthProvider";
 
 const MyFoodRequest = () => {
-    const { user } = useContext(AuthContext);
+    const { user, authToken } = useContext(AuthContext);
     const [requestedFoods, setRequestedFoods] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -11,9 +11,12 @@ const MyFoodRequest = () => {
         if (!user?.email) return;
         setLoading(true);
 
-        // backend endpoint e user er email diye requested food gula fetch korbo
         axios
-            .get(`http://localhost:5000/my-food-request?email=${user.email}`)
+            .get(`http://localhost:5000/my-food-request?email=${user.email}`, {
+                headers: {
+                    Authorization: `Bearer ${authToken}`,
+                },
+            })
             .then((res) => {
                 setRequestedFoods(res.data);
             })
@@ -21,7 +24,7 @@ const MyFoodRequest = () => {
                 console.error("Failed to fetch requested foods:", err);
             })
             .finally(() => setLoading(false));
-    }, [user]);
+    }, [user, authToken]);
 
     if (loading) return <p className="text-center mt-10">Loading your requests...</p>;
 

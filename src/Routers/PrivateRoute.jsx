@@ -4,19 +4,18 @@ import { AuthContext } from "../providers/AuthProvider";
 import Loading from "../pages/Loading";
 
 const PrivateRoute = ({ children }) => {
-    const { user, loading } = useContext(AuthContext);
+    const { user, loading, authToken } = useContext(AuthContext);
     const location = useLocation();
-    // console.log(location.pathname);
 
     if (loading) {
-        return <Loading></Loading>;
+        return <Loading />;
     }
 
-    if (user?.email) {
+    if (user?.email && authToken) {
         return children;
     }
 
-    return <Navigate state={location.pathname} to="/login" replace></Navigate>;
+    return <Navigate state={location.pathname} to="/login" replace />;
 };
 
 export default PrivateRoute;

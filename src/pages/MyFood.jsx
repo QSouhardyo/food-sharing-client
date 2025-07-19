@@ -7,17 +7,24 @@ import { useNavigate } from 'react-router';
 import Swal from 'sweetalert2';
 
 const MyFood = () => {
-    const { user } = useContext(AuthContext);
+    const { user, authToken } = useContext(AuthContext);
     const [myFoods, setMyFoods] = useState([]);
     const navigate = useNavigate();
 
     useEffect(() => {
         if (user?.email) {
-            axios.get(`http://localhost:5000/my-foods?email=${user.email}`)
+            axios.get(`http://localhost:5000/my-foods?email=${user.email}`, {
+                headers: {
+                    Authorization: `Bearer ${authToken}`,
+                },
+            })
                 .then(res => setMyFoods(res.data))
-                .catch(err => console.error(err));
+                .catch(err => {
+                    console.error(err);
+                    toast.error("Failed to fetch your foods");
+                });
         }
-    }, [user]);
+    }, [user, authToken]);
 
     const handleDelete = async (id) => {
         const result = await Swal.fire({
@@ -32,10 +39,12 @@ const MyFood = () => {
 
         if (result.isConfirmed) {
             try {
-                await axios.delete(`http://localhost:5000/foods/${id}`);
+                await axios.delete(`http://localhost:5000/foods/${id}`, {
+                    headers: {
+                        Authorization: `Bearer ${authToken}`,
+                    },
+                });
                 setMyFoods(myFoods.filter(food => food._id !== id));
-
-
                 Swal.fire(
                     'Deleted!',
                     'Your food has been deleted.',

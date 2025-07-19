@@ -4,7 +4,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 
 const AddFood = () => {
-    const { user } = useContext(AuthContext);
+    const { user, authToken } = useContext(AuthContext);
     const [loading, setLoading] = useState(false);
 
     const handleAddFood = (e) => {
@@ -32,7 +32,11 @@ const AddFood = () => {
             status: "available",
         };
 
-        axios.post("http://localhost:5000/add-food", foodData)
+        axios.post("http://localhost:5000/add-food", foodData, {
+            headers: {
+                Authorization: `Bearer ${authToken}`,
+            },
+        })
             .then(res => {
                 if (res.data.insertedId) {
                     Swal.fire({
@@ -102,7 +106,6 @@ const AddFood = () => {
                     </div>
                 </div>
 
-                {/* Donor Info */}
                 <div className="bg-gray-50 p-4 rounded-lg mt-6">
                     <p className="text-sm text-gray-700 mb-2 font-medium">Donor Info:</p>
                     <div className="flex items-center gap-4">
@@ -114,8 +117,8 @@ const AddFood = () => {
                     </div>
                 </div>
 
-                <button type="submit" className="btn btn-success w-full mt-4">
-                    Add Food
+                <button type="submit" className="btn btn-success w-full mt-4" disabled={loading}>
+                    {loading ? "Adding..." : "Add Food"}
                 </button>
             </form>
         </div>

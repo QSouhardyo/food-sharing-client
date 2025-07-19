@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 const FoodDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useContext(AuthContext);
+    const { user, authToken } = useContext(AuthContext);
 
     const [food, setFood] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -17,7 +17,11 @@ const FoodDetails = () => {
     // Fetch single food details by id
     useEffect(() => {
         axios
-            .get(`http://localhost:5000/food/${id}`)
+            .get(`http://localhost:5000/food/${id}`, {
+                headers: {
+                    Authorization: `Bearer ${authToken}`,
+                },
+            })
             .then((res) => {
                 setFood(res.data);
                 setAdditionalNotes(res.data.additionalNotes || "");
@@ -27,9 +31,9 @@ const FoodDetails = () => {
                 navigate("/available-foods");
             })
             .finally(() => setLoading(false));
-    }, [id, navigate]);
+    }, [id, navigate, authToken]);
 
-    // If user is not logged in, redirect to login page on details page
+    // If user is not logged in, redirect to login page
     useEffect(() => {
         if (!user) {
             alert("You must be logged in to view food details.");
@@ -44,7 +48,6 @@ const FoodDetails = () => {
 
     // Handle Request Button in modal
     const handleRequest = () => {
-        // Prepare update data
         const updatedFood = {
             ...food,
             status: "requested",
@@ -53,9 +56,12 @@ const FoodDetails = () => {
             additionalNotes,
         };
 
-        // Update food status on server
         axios
-            .patch(`http://localhost:5000/request/${id}`, updatedFood)
+            .patch(`http://localhost:5000/request/${id}`, updatedFood, {
+                headers: {
+                    Authorization: `Bearer ${authToken}`,
+                },
+            })
             .then(() => {
                 Swal.fire({
                     title: "Success!",
@@ -106,7 +112,6 @@ const FoodDetails = () => {
                 </p>
             )}
 
-            {/* Modal */}
             {showModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50 p-4">
                     <div className="bg-white rounded-lg p-6 w-full max-w-lg max-h-[80vh] overflow-y-auto relative">
@@ -237,10 +242,3 @@ const FoodDetails = () => {
 };
 
 export default FoodDetails;
-
-
-
-
-
-
-
