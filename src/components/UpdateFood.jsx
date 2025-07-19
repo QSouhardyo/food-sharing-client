@@ -64,7 +64,7 @@ const UpdateFood = () => {
         }
     };
 
-    if (!foodData) return <p className="text-center mt-10"><Loading></Loading></p>;
+    if (!foodData) return <div className="text-center mt-10"><Loading></Loading></div>;
 
     return (
         <div className="max-w-3xl mx-auto my-10 p-8 bg-white shadow-md rounded-lg">
