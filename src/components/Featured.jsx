@@ -13,12 +13,24 @@ const Featured = () => {
     }, []);
 
     return (
-        <div className="py-12 px-4 max-w-7xl mx-auto">
-            <h2 className="text-3xl font-bold mb-8 text-center">Featured Foods</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {
-                    featured.map(food => <FoodCard key={food._id} food={food} ></FoodCard>)
-                }
+        <div id="groups" className="md:my-16 my-10">
+            <div className="text-center space-y-3">
+                <h2 className="font-bold text-3xl">Featured Groups</h2>
+                <p className="opacity-80">
+                    Dive into exciting hobby communities — explore clubs for painting, running, reading, and more near you!
+                </p>
+            </div>
+
+            <div className="mt-10 grid lg:grid-cols-3 gap-8">
+                {featured.map((food) => (
+                    <FoodCard key={food._id} food={food} />
+                ))}
+            </div>
+
+            <div className="flex justify-center mt-16">
+                <button className="bg-blue-700 px-7 py-3 text-lg hover:cursor-pointer rounded-lg text-white outline-none btn-lg hover:scale-105 transition-transform">
+                    <Link to={`/all-groups`}>Show All</Link>
+                </button>
             </div>
         </div>
     );
