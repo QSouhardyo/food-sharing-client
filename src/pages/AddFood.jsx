@@ -55,7 +55,7 @@ const AddFood = () => {
                     text: "❌ Failed to add food. Please try again!",
                     confirmButtonColor: "#ef4444",
                 });
-                console.error(error);
+                // console.error(error);
             })
             .finally(() => {
                 setLoading(false);

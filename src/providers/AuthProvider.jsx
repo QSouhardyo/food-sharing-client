@@ -1,7 +1,6 @@
-import axios from "axios";
+import { createContext, useEffect, useState } from "react";
 import {
     createUserWithEmailAndPassword,
-    deleteUser,
     GoogleAuthProvider,
     onAuthStateChanged,
     signInWithEmailAndPassword,
@@ -9,7 +8,6 @@ import {
     signOut,
     updateProfile,
 } from "firebase/auth";
-import { createContext, useEffect, useState } from "react";
 import { auth } from "../firebase/firebase.config";
 
 export const AuthContext = createContext();
@@ -21,75 +19,93 @@ const AuthProvider = ({ children }) => {
 
     // Create user with email and password
     const createUser = async (email, password) => {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const token = await userCredential.user.getIdToken();
-        localStorage.setItem("authToken", token);
-        setAuthToken(token);
-        return userCredential;
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            return userCredential; // Token will be handled in onAuthStateChanged
+        } catch (error) {
+            console.error("Create user error:", error.code, error.message);
+            throw error;
+        }
     };
 
     // Sign in with email and password
     const signIn = async (email, password) => {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        const token = await userCredential.user.getIdToken();
-        localStorage.setItem("authToken", token);
-        setAuthToken(token);
-        return userCredential;
+        try {
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            return userCredential; // Token will be handled in onAuthStateChanged
+        } catch (error) {
+            console.error("Sign in error:", error.code, error.message);
+            throw error;
+        }
     };
 
     // Google sign-in
     const googleProvider = new GoogleAuthProvider();
     const googleSignIn = async () => {
-        const userCredential = await signInWithPopup(auth, googleProvider);
-        const token = await userCredential.user.getIdToken();
-        localStorage.setItem("authToken", token);
-        setAuthToken(token);
-        return userCredential;
+        try {
+            const userCredential = await signInWithPopup(auth, googleProvider);
+            return userCredential; // Token will be handled in onAuthStateChanged
+        } catch (error) {
+            console.error("Google sign-in error:", error.code, error.message);
+            throw error;
+        }
     };
 
     // Update user profile
-    const updateUser = (name, photo) => {
-        return updateProfile(auth.currentUser, {
-            displayName: name,
-            photoURL: photo,
-        });
-    };
-
-    // Remove user
-    const removeUser = (user) => {
-        return deleteUser(user);
+    const updateUser = async (name, photo) => {
+        try {
+            await updateProfile(auth.currentUser, {
+                displayName: name,
+                photoURL: photo,
+            });
+            setUser({ ...auth.currentUser, displayName: name, photoURL: photo });
+        } catch (error) {
+            console.error("Update user error:", error.code, error.message);
+            throw error;
+        }
     };
 
     // Log out
     const logOut = async () => {
-        localStorage.removeItem("authToken");
-        setAuthToken(null);
-        return signOut(auth);
+        try {
+            localStorage.removeItem("authToken");
+            setAuthToken(null);
+            setUser(null);
+            await signOut(auth);
+        } catch (error) {
+            console.error("Logout error:", error.code, error.message);
+            throw error;
+        }
     };
 
-    // Monitor auth state
+    // Monitor auth state with debounced token fetching
     useEffect(() => {
+        let isMounted = true;
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-            console.log("🚀 ~ unsubscribe ~ currentUser:", currentUser);
-            setUser(currentUser);
-            if (currentUser) {
-                const token = await currentUser.getIdToken();
-                localStorage.setItem("authToken", token);
-                setAuthToken(token);
-                axios.get("http://localhost:5000", {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                }).catch((error) => {
-                    console.error("Axios error:", error);
-                });
-            } else {
-                localStorage.removeItem("authToken");
-                setAuthToken(null);
+            if (!isMounted) return;
+
+            try {
+                if (currentUser) {
+                    const token = await currentUser.getIdToken(true); // Force refresh token
+                    localStorage.setItem("authToken", token);
+                    setAuthToken(token);
+                    setUser(currentUser);
+                } else {
+                    localStorage.removeItem("authToken");
+                    setAuthToken(null);
+                    setUser(null);
+                }
+            } catch (error) {
+                console.error("Auth state change error:", error.code, error.message);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         });
-        return () => unsubscribe();
+
+        return () => {
+            isMounted = false;
+            unsubscribe();
+        };
     }, []);
 
     const authInfo = {
@@ -98,11 +114,9 @@ const AuthProvider = ({ children }) => {
         authToken,
         createUser,
         signIn,
-        setUser,
-        logOut,
         googleSignIn,
         updateUser,
-        removeUser,
+        logOut,
     };
 
     return (

@@ -3,19 +3,21 @@ import { Navigate, useLocation } from "react-router";
 import { AuthContext } from "../providers/AuthProvider";
 import Loading from "../pages/Loading";
 
+
 const PrivateRoute = ({ children }) => {
-    const { user, loading, authToken } = useContext(AuthContext);
+    const { user, loading } = useContext(AuthContext);
     const location = useLocation();
 
     if (loading) {
-        return <Loading />;
+        return <Loading></Loading>
     }
 
-    if (user?.email && authToken) {
+    if (user?.email) {
         return children;
     }
 
     return <Navigate state={location.pathname} to="/login" replace />;
+
 };
 
 export default PrivateRoute;

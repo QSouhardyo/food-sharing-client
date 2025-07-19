@@ -44,7 +44,7 @@ const UpdateFood = () => {
         try {
             await axios.put(`http://localhost:5000/food/${id}`, updatedFood);
 
-            // ✅ Show SweetAlert2 success message
+
             Swal.fire({
                 icon: 'success',
                 title: 'Food Updated',
@@ -52,7 +52,7 @@ const UpdateFood = () => {
                 confirmButtonColor: '#3085d6',
                 confirmButtonText: 'OK'
             }).then(() => {
-                navigate('/manage-my-foods'); // ✅ Redirect after alert confirm
+                navigate('/manage-my-foods');
             });
         } catch (error) {
             console.error(error);

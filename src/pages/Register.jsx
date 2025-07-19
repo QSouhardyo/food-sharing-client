@@ -7,10 +7,10 @@ import { AuthContext } from "../providers/AuthProvider";
 const Register = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const from = location.state;
-    const { user, setUser, createUser, updateUser, googleSignIn } = useContext(AuthContext);
+    const from = location.state || "/";
+    const { createUser, updateUser, googleSignIn } = useContext(AuthContext);
 
-    const handleRegister = (e) => {
+    const handleRegister = async (e) => {
         e.preventDefault();
         const form = e.target;
         const email = form.email.value;
@@ -35,27 +35,24 @@ const Register = () => {
             return;
         }
 
-        createUser(email, pass)
-            .then(() => updateUser(name, image))
-            .then(() => {
-                setUser({ ...user, displayName: name, photoURL: image });
-                toast.success("User registered successfully");
-                navigate(from || "/", { replace: true });
-            })
-            .catch((error) => {
-                toast.error(error.message);
-            });
+        try {
+            await createUser(email, pass);
+            await updateUser(name, image);
+            toast.success("Registered successfully!");
+            navigate(from, { replace: true });
+        } catch (error) {
+            toast.error(error.message || "Failed to register");
+        }
     };
 
-    const handleGoogleSignIn = () => {
-        googleSignIn()
-            .then(() => {
-                toast.success("User registered successfully");
-                navigate(from || "/", { replace: true });
-            })
-            .catch((error) => {
-                toast.error(error.message);
-            });
+    const handleGoogleSignIn = async () => {
+        try {
+            await googleSignIn();
+            toast.success("Registered with Google!");
+            navigate(from, { replace: true });
+        } catch (error) {
+            toast.error(error.message || "Google sign-in failed");
+        }
     };
 
     return (
@@ -71,7 +68,7 @@ const Register = () => {
                         <div className="px-4 py-2">
                             <svg className="w-6 h-6" viewBox="0 0 40 40">
                                 <path
-                                    d="M36.3425 16.7358H35V16.6667H20V23.3333H29.4192C28.045 27.2142 24.3525 30 20 30C14.4775 30 10 25.5225 10 20C10 14.4775 14.4775 9.99999 20 9.99999C22.5492 9.99999 24.8683 10.9617 26.6342 12.5325L31.3483 7.81833C28.3717 5.04416 24.39 3.33333 20 3.33333C10.7958 3.33333 3.33335 10.7958 3.33335 20C3.33335 29.2042 10.7958 36.6667 20 36.6667C29.2042 36.6667 36.6667 29.2042 36.6667 20C36.6667 18.8825 36.5517 17.7917 36.3425 16.7358Z"
+                                    d="M36.3425 16.7358H35V16.6667H20V23.3333H29.4192C28.045 27.2142 24.3525 30 20 30C14.4775 30 10 25.5225 10 20C10 14.4775 14.4775 9.99999 20 9.99999C22.5491 9.99999 24.8683 10.9617 26.6341 12.5325L31.3483 7.81833C28.3716 5.04416 24.39 3.33333 20 3.33333C10.7958 3.33333 3.33335 10.7958 3.33335 20C3.33335 29.2042 10.7958 36.6667 20 36.6667C29.2042 36.6667 36.6667 29.2042 36.6667 20C36.6667 18.8825 36.5517 17.7917 36.3425 16.7358Z"
                                     fill="#FFC107"
                                 />
                                 <path
@@ -88,17 +85,14 @@ const Register = () => {
                                 />
                             </svg>
                         </div>
-
                         <span className="w-5/6 px-4 py-3 font-bold text-center">Register with Google</span>
                     </button>
 
                     <div className="flex items-center justify-between mt-4">
                         <span className="w-1/5 border-b lg:w-1/4"></span>
-
                         <div className="text-xs text-center text-gray-500 uppercase hover:underline">
                             or Registration with email
                         </div>
-
                         <span className="w-1/5 border-b lg:w-1/4"></span>
                     </div>
 
@@ -113,6 +107,7 @@ const Register = () => {
                                 name="name"
                                 className="block dark:bg-white dark:text-black w-full px-4 py-2 text-gray-700 bg-white border rounded-lg"
                                 type="text"
+                                required
                             />
                         </div>
                         <div className="mt-4">
@@ -137,6 +132,7 @@ const Register = () => {
                                 name="email"
                                 className="block dark:bg-white dark:text-black w-full px-4 py-2 text-gray-700 bg-white border rounded-lg"
                                 type="email"
+                                required
                             />
                         </div>
 
@@ -150,6 +146,7 @@ const Register = () => {
                                 name="pass"
                                 className="block dark:bg-white dark:text-black w-full px-4 py-2 text-gray-700 bg-white border rounded-lg"
                                 type="password"
+                                required
                             />
                         </div>
                         <div className="mt-6">
@@ -164,11 +161,9 @@ const Register = () => {
 
                     <div className="flex items-center justify-between mt-4">
                         <span className="w-1/5 border-b md:w-1/4"></span>
-
                         <Link to="/login" className="text-xs text-gray-500 uppercase hover:underline">
                             or sign in
                         </Link>
-
                         <span className="w-1/5 border-b md:w-1/4"></span>
                     </div>
                 </div>
