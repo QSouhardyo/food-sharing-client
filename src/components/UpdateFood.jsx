@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import Loading from '../pages/Loading';
 
 const UpdateFood = () => {
     const { id } = useParams();
@@ -63,7 +64,7 @@ const UpdateFood = () => {
         }
     };
 
-    if (!foodData) return <p className="text-center mt-10">Loading...</p>;
+    if (!foodData) return <p className="text-center mt-10"><Loading></Loading></p>;
 
     return (
         <div className="max-w-3xl mx-auto my-10 p-8 bg-white shadow-md rounded-lg">
