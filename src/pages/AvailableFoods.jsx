@@ -68,6 +68,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from "react";
 import axios from "axios";
 import FoodCard from "../components/FoodCard";
+import Loading from './Loading';
 
 const fetchAvailableFoods = async () => {
     const res = await axios.get('http://localhost:5000/available-foods');
@@ -87,7 +88,7 @@ const AvailableFoods = () => {
         food.foodName.toLowerCase().includes(searchText.toLowerCase())
     );
 
-    if (isLoading) return <div className="text-center mt-10">Loading foods...</div>;
+    if (isLoading) return <div className="text-center mt-10"><Loading></Loading></div>;
 
     return (
         <div className="container mx-auto px-4 py-10">
