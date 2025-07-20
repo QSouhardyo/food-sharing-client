@@ -9,7 +9,7 @@ const Home = () => {
             <Banner></Banner>
             <Featured></Featured>
             <HowItWorks></HowItWorks>
-            <section className="bg-gradient-to-r from-emerald-50 to-lime-50 py-20">
+            <section className="bg-gradient-to-r rounded-3xl from-emerald-50 to-lime-50 py-20">
                 <div className="max-w-7xl mx-auto px-6 text-center space-y-14">
                     <h2 className="text-4xl md:text-5xl font-extrabold text-gray-800">
                         🌟 What People Are Saying

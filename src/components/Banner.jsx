@@ -1,68 +1,40 @@
-import React from 'react';
+import Lottie from "lottie-react";
+import animation from "../assets/cooking.json";
 
 const Banner = () => {
     return (
-        <div className="carousel w-full mt-6 rounded-2xl h-[70vh]">
+        <section className="bg-gradient-to-r rounded-3xl from-lime-100 to-emerald-100 py-12">
+            <div className="container mx-auto flex flex-col-reverse md:flex-row items-center justify-between px-6 md:px-10">
 
-            <div id="slide1" className="carousel-item relative w-full">
-                <img
-                    src="https://i.ibb.co/XfkXMqdT/drawing.jpg"
-                    className="w-full object-cover rounded-2xl"
-                    alt="Drawing & Painting"
-                />
-                <div className="absolute flex items-center h-full left-0 right-0  bg-opacity-50 rounded-2xl text-white justify-center text-center px-6">
-                    <div className="max-w-2xl">
-                        <h2 className="text-4xl md:text-5xl font-bold mb-4">Express Your Creativity</h2>
-                        <p className="text-lg">Join our Drawing & Painting circles and bring your imagination to life on canvas.</p>
+                {/* Text Content */}
+                <div className="text-center md:text-left space-y-6 max-w-xl">
+                    <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-emerald-700">
+                        Share <span className="text-orange-500">Surplus Food</span>,
+                        Reduce <span className="text-green-600">Waste</span> 🍽️
+                    </h1>
+
+                    <p className="text-gray-700 text-lg md:text-xl">
+                        Connect with the community by donating or receiving extra food.
+                        Together, we build a more sustainable and caring world.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <button className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-6 py-3 rounded-full shadow-md transition duration-300">
+                            🍱 Get Started
+                        </button>
+                        <button className="bg-white border border-emerald-500 text-emerald-600 hover:bg-emerald-50 font-semibold px-6 py-3 rounded-full shadow-md transition duration-300">
+                            Learn More
+                        </button>
                     </div>
                 </div>
-                <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-                    <a href="#slide3" className="btn btn-circle">❮</a>
-                    <a href="#slide2" className="btn btn-circle">❯</a>
+
+                {/* Lottie Animation */}
+                <div className="w-full md:w-1/2 max-w-md mb-10 md:mb-0">
+                    <Lottie animationData={animation} loop={true} />
                 </div>
             </div>
-
-
-            <div id="slide2" className="carousel-item relative w-full">
-                <img
-                    src="https://i.ibb.co/M5QPNd89/cook.jpg"
-                    className="w-full object-cover rounded-2xl"
-                    alt="Cooking"
-                />
-                <div className="absolute flex items-center h-full left-0 right-0  bg-opacity-50 rounded-2xl text-white justify-center text-center px-6">
-                    <div className="max-w-2xl">
-                        <h2 className="text-4xl md:text-5xl font-bold mb-4">Cook, Share & Enjoy</h2>
-                        <p className="text-lg">Discover new recipes and share your culinary skills with local cooking enthusiasts.</p>
-                    </div>
-                </div>
-                <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-                    <a href="#slide1" className="btn btn-circle">❮</a>
-                    <a href="#slide3" className="btn btn-circle">❯</a>
-                </div>
-            </div>
-
-
-            <div id="slide3" className="carousel-item relative w-full">
-                <img
-                    src="https://i.ibb.co/1ff1VCyQ/reading.jpg"
-                    className="w-full object-cover rounded-2xl"
-                    alt="Reading"
-                />
-                <div className="absolute flex items-center h-full left-0 right-0  bg-opacity-50 rounded-2xl text-white justify-center text-center px-6">
-                    <div className="max-w-2xl">
-                        <h2 className="text-4xl md:text-5xl font-bold mb-4">Read Together, Grow Together</h2>
-                        <p className="text-lg">Join vibrant book clubs and share your love for stories, literature, and learning.</p>
-                    </div>
-                </div>
-                <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-                    <a href="#slide2" className="btn btn-circle">❮</a>
-                    <a href="#slide1" className="btn btn-circle">❯</a>
-                </div>
-            </div>
-        </div>
+        </section>
     );
 };
 
 export default Banner;
-
-

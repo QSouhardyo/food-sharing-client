@@ -4,7 +4,7 @@ import { FaPlus, FaEye, FaHandHoldingHeart } from 'react-icons/fa';
 
 const HowItWorks = () => {
     return (
-        <section className="bg-gradient-to-br from-green-50 via-white to-yellow-50 py-16 px-4">
+        <section className="bg-gradient-to-br rounded-3xl mb-5 from-green-50 via-white to-yellow-50 py-16 px-4">
             <div className="max-w-6xl mx-auto text-center">
                 <motion.h2
                     className="text-4xl font-extrabold mb-4 text-gray-800"

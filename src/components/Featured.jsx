@@ -13,10 +13,17 @@ const Featured = () => {
     }, []);
 
     return (
-        <div id="featured-foods" className="md:my-20 my-14 px-4">
-            <div className="text-center space-y-3 max-w-2xl mx-auto">
-                <h2 className="font-bold text-3xl md:text-4xl text-blue-800">Featured Foods</h2>
-                <p className="opacity-80 text-base md:text-lg">
+        <section
+            id="featured-foods"
+            className="md:my-20 my-14 px-6 py-14 rounded-3xl max-w-7xl mx-auto
+                bg-gradient-to-r from-green-100 via-lime-100 to-emerald-200
+                shadow-lg border border-green-200"
+        >
+            <div className="text-center space-y-4 max-w-2xl mx-auto">
+                <h2 className="font-extrabold text-3xl md:text-4xl text-green-900 drop-shadow-md">
+                    Featured Foods
+                </h2>
+                <p className="opacity-90 text-base md:text-lg text-green-800">
                     Discover the most available food items generously shared by our community. Fresh, ready-to-pick, and waiting for someone in need.
                 </p>
             </div>
@@ -29,12 +36,13 @@ const Featured = () => {
 
             <div className="flex justify-center mt-16">
                 <Link to="/available-foods">
-                    <button className="bg-blue-600 hover:bg-blue-700 px-8 py-3 text-lg text-white rounded-lg shadow-md hover:scale-105 transition-transform duration-200">
+                    <button className="bg-green-600 hover:bg-green-700 px-10 py-3 text-lg text-white rounded-full shadow-lg
+                        hover:scale-105 transition-transform duration-300">
                         Show All
                     </button>
                 </Link>
             </div>
-        </div>
+        </section>
     );
 };
 

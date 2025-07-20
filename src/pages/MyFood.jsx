@@ -63,7 +63,7 @@ const MyFood = () => {
 
     return (
         <div className="p-4 max-w-6xl mx-auto">
-            <h2 className="text-2xl font-bold mb-4">Manage My Foods</h2>
+            <h2 className="text-2xl text-center font-bold mb-4">Manage My Foods</h2>
             <div className="overflow-x-auto">
                 <table className="table w-full">
                     <thead className="bg-gray-100">
