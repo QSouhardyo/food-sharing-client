@@ -20,7 +20,7 @@ const MyFood = () => {
             })
                 .then(res => setMyFoods(res.data))
                 .catch(err => {
-                    console.error(err);
+                    // console.error(err);
                     toast.error("Failed to fetch your foods");
                 });
         }

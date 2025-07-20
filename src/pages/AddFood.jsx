@@ -55,7 +55,6 @@ const AddFood = () => {
                     text: "❌ Failed to add food. Please try again!",
                     confirmButtonColor: "#ef4444",
                 });
-                // console.error(error);
             })
             .finally(() => {
                 setLoading(false);
@@ -63,53 +62,86 @@ const AddFood = () => {
     };
 
     return (
-        <div className="max-w-3xl mx-auto px-4 py-10">
-            <h2 className="text-3xl font-bold text-center mb-8 text-green-600">
-                Add a Food Item
+        <div className="max-w-4xl mx-auto px-6 py-12">
+            <h2 className="text-4xl font-bold text-center mb-10 text-green-700">
+                🥗 Add a Food Item
             </h2>
 
-            <form onSubmit={handleAddFood} className="space-y-6 bg-white p-6 rounded-xl shadow-md">
+            <form onSubmit={handleAddFood} className="bg-white p-8 rounded-xl shadow-lg space-y-6 border">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block mb-1 font-semibold">Food Name:</label>
-                        <input name="foodName" type="text" required className="input input-bordered w-full" />
+                        <label className="block font-semibold mb-2">🍽️ Food Name</label>
+                        <input
+                            name="foodName"
+                            type="text"
+                            required
+                            placeholder="e.g., Chicken Biryani"
+                            className="input input-bordered w-full"
+                        />
                     </div>
                     <div>
-                        <label className="block mb-1 font-semibold">Image URL:</label>
-                        <input name="foodImage" type="text" required className="input input-bordered w-full" />
+                        <label className="block font-semibold mb-2">📷 Image URL</label>
+                        <input
+                            name="foodImage"
+                            type="url"
+                            required
+                            placeholder="e.g., https://example.com/biryani.jpg"
+                            className="input input-bordered w-full"
+                        />
                     </div>
                     <div>
-                        <label className="block mb-1 font-semibold">Food Quantity:</label>
-                        <input name="quantity" type="text" required className="input input-bordered w-full" />
+                        <label className="block font-semibold mb-2">🔢 Quantity</label>
+                        <input
+                            name="quantity"
+                            type="number"
+                            required
+                            placeholder="e.g., 10 servings"
+                            className="input input-bordered w-full"
+                        />
                     </div>
                     <div>
-                        <label className="block mb-1 font-semibold">Pickup Location:</label>
-                        <input name="pickupLocation" type="text" required className="input input-bordered w-full" />
+                        <label className="block font-semibold mb-2">📍 Pickup Location</label>
+                        <input
+                            name="pickupLocation"
+                            type="text"
+                            required
+                            placeholder="e.g., 123 Green Street"
+                            className="input input-bordered w-full"
+                        />
                     </div>
                     <div>
-                        <label className="block mb-1 font-semibold">Expired Date/Time:</label>
-                        <input name="expiredDate" type="datetime-local" required className="input input-bordered w-full" />
+                        <label className="block font-semibold mb-2">📅 Expired Date/Time</label>
+                        <input
+                            name="expiredDate"
+                            type="datetime-local"
+                            required
+                            className="input input-bordered w-full"
+                        />
                     </div>
                     <div>
-                        <label className="block mb-1 font-semibold">Food Status:</label>
+                        <label className="block font-semibold mb-2">✅ Food Status</label>
                         <input
                             name="status"
                             type="text"
                             value="available"
                             readOnly
-                            className="input input-bordered w-full bg-gray-100 cursor-not-allowed"
+                            className="input input-bordered w-full bg-gray-100 text-gray-600 cursor-not-allowed"
                         />
                     </div>
                     <div className="md:col-span-2">
-                        <label className="block mb-1 font-semibold">Additional Notes:</label>
-                        <textarea name="notes" className="textarea textarea-bordered w-full h-24"></textarea>
+                        <label className="block font-semibold mb-2">📝 Additional Notes</label>
+                        <textarea
+                            name="notes"
+                            placeholder="Optional instructions or information"
+                            className="textarea textarea-bordered w-full h-24"
+                        ></textarea>
                     </div>
                 </div>
 
-                <div className="bg-gray-50 p-4 rounded-lg mt-6">
-                    <p className="text-sm text-gray-700 mb-2 font-medium">Donor Info:</p>
+                <div className="mt-6 p-4 bg-gray-50 rounded-lg border">
+                    <p className="text-gray-700 font-medium mb-3">👤 Donor Info</p>
                     <div className="flex items-center gap-4">
-                        <img src={user?.photoURL} alt="user" className="w-10 h-10 rounded-full" />
+                        <img src={user?.photoURL} alt="user" className="w-12 h-12 rounded-full border" />
                         <div>
                             <p className="font-semibold">{user?.displayName}</p>
                             <p className="text-sm text-gray-500">{user?.email}</p>
@@ -117,7 +149,14 @@ const AddFood = () => {
                     </div>
                 </div>
 
-                <button type="submit" className="btn btn-success w-full mt-4" disabled={loading}>
+                <button
+                    type="submit"
+                    className="btn btn-success w-full mt-6 flex items-center justify-center gap-2"
+                    disabled={loading}
+                >
+                    {loading && (
+                        <span className="loading loading-spinner loading-sm"></span>
+                    )}
                     {loading ? "Adding..." : "Add Food"}
                 </button>
             </form>

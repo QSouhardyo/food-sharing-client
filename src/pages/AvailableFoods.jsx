@@ -3,9 +3,17 @@ import { useState } from "react";
 import axios from "axios";
 import FoodCard from "../components/FoodCard";
 import Loading from './Loading';
+import { motion } from "framer-motion";
+import { toast } from "react-toastify";
 
-const fetchAvailableFoods = async () => {
+const fetchAvailableFoods = async ({ queryKey }) => {
+    const [, searchText] = queryKey;
     const res = await axios.get('http://localhost:5000/available-foods');
+    if (searchText) {
+        return res.data.filter(food =>
+            food.foodName.toLowerCase().includes(searchText.toLowerCase())
+        );
+    }
     return res.data;
 };
 
@@ -13,52 +21,76 @@ const AvailableFoods = () => {
     const [searchText, setSearchText] = useState("");
     const [layout, setLayout] = useState(3);
 
-    const { data: foods = [], isLoading } = useQuery({
-        queryKey: ['availableFoods'],
-        queryFn: fetchAvailableFoods
+    const { data: foods = [], isLoading, error } = useQuery({
+        queryKey: ['availableFoods', searchText],
+        queryFn: fetchAvailableFoods,
+        keepPreviousData: true,
     });
 
-    const filteredFoods = foods.filter(food =>
-        food.foodName.toLowerCase().includes(searchText.toLowerCase())
-    );
+    const handleSearch = (e) => {
+        e.preventDefault();
+        setSearchText(e.target.search.value);
+    };
 
-    if (isLoading) return <div className="text-center mt-10"><Loading></Loading></div>;
+    const cardVariants = {
+        hidden: { opacity: 0, y: 50 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    };
+
+    if (isLoading) return <div className="text-center mt-10"><Loading /></div>;
+    if (error) {
+        toast.error(error.message || "Failed to load available foods");
+        return <div className="text-center mt-10 text-red-600">Error: Failed to load foods</div>;
+    }
 
     return (
-        <div className="container mx-auto px-4 py-10">
-            <h1 className="text-3xl font-bold mb-6 text-center">Available Foods</h1>
+        <div className="min-h-screen bg-gradient-to-tr from-[#f3f8ff] via-[#fef6f0] to-[#f1f7ff] px-4 py-10">
+            <div className="max-w-7xl mx-auto">
+                <h1 className="text-4xl font-extrabold text-center text-emerald-600 mb-10">Available Foods</h1>
 
-            {/*  Search Bar */}
-            <div className="flex justify-center mb-6 gap-2">
-                <input
-                    type="text"
-                    placeholder="Search by food name..."
-                    className="input input-bordered w-full max-w-xs"
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                />
-                <button className="btn btn-success">Search</button>
-            </div>
+                {/* Search Bar */}
+                <form onSubmit={handleSearch} className="flex justify-center mb-6 gap-2">
+                    <input
+                        type="text"
+                        name="search"
+                        placeholder="Search by food name..."
+                        className="input input-bordered input-info w-full max-w-xs shadow-md"
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn-info text-white shadow-md">
+                        Search
+                    </button>
+                </form>
 
-            {/* Layout Toggle Button */}
-            <div className="text-center mb-6">
-                <button
-                    onClick={() => setLayout(layout === 3 ? 2 : 3)}
-                    className="btn btn-outline btn-sm"
+                {/* Layout Toggle Button */}
+                <div className="text-center mb-6">
+                    <button
+                        onClick={() => setLayout(layout === 3 ? 2 : 3)}
+                        className="btn btn-sm btn-outline btn-accent"
+                    >
+                        Toggle Layout ({layout} Columns)
+                    </button>
+                </div>
+
+                {/* Food Cards */}
+                <motion.div
+                    className={`grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-${layout}`}
+                    initial="hidden"
+                    animate="visible"
+                    variants={{
+                        visible: { transition: { staggerChildren: 0.2 } },
+                    }}
                 >
-                    Toggle Layout ({layout} Columns)
-                </button>
-            </div>
-
-            {/*  Food Cards */}
-            <div className={`grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-${layout}`}>
-                {filteredFoods.map(food => (
-                    <FoodCard key={food._id} food={food} />
-                ))}
+                    {foods.map(food => (
+                        <motion.div key={food._id} variants={cardVariants}>
+                            <FoodCard food={food} />
+                        </motion.div>
+                    ))}
+                </motion.div>
             </div>
         </div>
     );
 };
 
 export default AvailableFoods;
-

@@ -27,7 +27,15 @@ const UpdateFood = () => {
                     quantity: res.data.quantity || '',
                     pickupLocation: res.data.pickupLocation || '',
                     expiredDate: res.data.expiredDate?.split('T')[0] || '',
-                    notes: res.data.notes || ''
+                    notes: res.data.additionalNotes || ''
+                });
+            })
+            .catch(err => {
+                console.error('Failed to fetch food data:', err);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Failed to load food data.',
                 });
             });
     }, [id]);
@@ -43,14 +51,11 @@ const UpdateFood = () => {
 
         try {
             await axios.put(`http://localhost:5000/food/${id}`, updatedFood);
-
-
             Swal.fire({
                 icon: 'success',
                 title: 'Food Updated',
                 text: 'Your food item has been successfully updated!',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK'
+                confirmButtonColor: '#22c55e',
             }).then(() => {
                 navigate('/manage-my-foods');
             });
@@ -64,83 +69,96 @@ const UpdateFood = () => {
         }
     };
 
-    if (!foodData) return <div className="text-center mt-10"><Loading></Loading></div>;
+    if (!foodData) {
+        return <div className="text-center mt-10"><Loading /></div>;
+    }
 
     return (
-        <div className="max-w-3xl mx-auto my-10 p-8 bg-white shadow-md rounded-lg">
-            <h2 className="text-3xl font-bold mb-6 text-center text-primary">Update Food</h2>
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label className="label">Food Name:</label>
-                    <input
-                        type="text"
-                        name="foodName"
-                        value={formData.foodName}
-                        onChange={handleChange}
-                        placeholder="Enter food name"
-                        className="input input-bordered w-full"
-                        required
-                    />
+        <div className="max-w-4xl mx-auto px-6 py-12">
+            <h2 className="text-4xl font-bold text-center mb-10 text-indigo-600">
+                ✏️ Update Food Information
+            </h2>
+
+            <form onSubmit={handleSubmit} className="bg-white p-8 rounded-xl shadow-lg space-y-6 border">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block font-semibold mb-2">🍽️ Food Name</label>
+                        <input
+                            name="foodName"
+                            type="text"
+                            value={formData.foodName}
+                            onChange={handleChange}
+                            placeholder="e.g., Chicken Curry"
+                            className="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label className="block font-semibold mb-2">📷 Food Image URL</label>
+                        <input
+                            name="foodImage"
+                            type="url"
+                            value={formData.foodImage}
+                            onChange={handleChange}
+                            placeholder="https://example.com/image.jpg"
+                            className="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label className="block font-semibold mb-2">🔢 Quantity</label>
+                        <input
+                            name="quantity"
+                            type="text"
+                            value={formData.quantity}
+                            onChange={handleChange}
+                            placeholder="e.g., 5 servings"
+                            className="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label className="block font-semibold mb-2">📍 Pickup Location</label>
+                        <input
+                            name="pickupLocation"
+                            type="text"
+                            value={formData.pickupLocation}
+                            onChange={handleChange}
+                            placeholder="e.g., Mirpur-1, Dhaka"
+                            className="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label className="block font-semibold mb-2">📅 Expiration Date</label>
+                        <input
+                            name="expiredDate"
+                            type="date"
+                            value={formData.expiredDate}
+                            onChange={handleChange}
+                            className="input input-bordered w-full"
+                            required
+                        />
+                    </div>
+                    <div className="md:col-span-2">
+                        <label className="block font-semibold mb-2">📝 Additional Notes</label>
+                        <textarea
+                            name="notes"
+                            value={formData.notes}
+                            onChange={handleChange}
+                            placeholder="Any special info?"
+                            className="textarea textarea-bordered w-full"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <label className="label">Food Image URL:</label>
-                    <input
-                        type="text"
-                        name="foodImage"
-                        value={formData.foodImage}
-                        onChange={handleChange}
-                        placeholder="Image URL"
-                        className="input input-bordered w-full"
-                        required
-                    />
-                </div>
-                <div>
-                    <label className="label">Food Quantity:</label>
-                    <input
-                        type="text"
-                        name="quantity"
-                        value={formData.quantity}
-                        onChange={handleChange}
-                        placeholder="e.g. 5 kg"
-                        className="input input-bordered w-full"
-                        required
-                    />
-                </div>
-                <div>
-                    <label className="label">Pickup Location:</label>
-                    <input
-                        type="text"
-                        name="pickupLocation"
-                        value={formData.pickupLocation}
-                        onChange={handleChange}
-                        placeholder="e.g. Dhaka, Bangladesh"
-                        className="input input-bordered w-full"
-                        required
-                    />
-                </div>
-                <div>
-                    <label className="label">Expiration Date:</label>
-                    <input
-                        type="date"
-                        name="expiredDate"
-                        value={formData.expiredDate}
-                        onChange={handleChange}
-                        className="input input-bordered w-full"
-                        required
-                    />
-                </div>
-                <div className="md:col-span-2">
-                    <label className="label">Additional Notes:</label>
-                    <textarea
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        placeholder="Write any additional notes"
-                        className="textarea textarea-bordered w-full"
-                    />
-                </div>
-                <div className="md:col-span-2">
-                    <button type="submit" className="btn btn-primary w-full">Update Food</button>
+
+                <div className="pt-6">
+                    <button
+                        type="submit"
+                        className="btn btn-success w-full text-lg"
+                    >
+                        Update Food
+                    </button>
                 </div>
             </form>
         </div>

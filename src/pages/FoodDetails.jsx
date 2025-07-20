@@ -1,227 +1,232 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { useParams, useNavigate } from "react-router";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { AuthContext } from "../providers/AuthProvider";
-import Swal from "sweetalert2";
+import { toast } from "react-toastify";
+import { motion } from "framer-motion";
+import {
+    BadgeCheck,
+    Mail,
+    MapPin,
+    TimerReset,
+    User2,
+} from "lucide-react";
+
+const fetchFoodDetails = async ({ queryKey }) => {
+    const [, id, authToken] = queryKey;
+    const res = await axios.get(`http://localhost:5000/food/${id}`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+    });
+    return res.data;
+};
+
+const requestFood = async ({ id, foodData, authToken }) => {
+    const res = await axios.patch(`http://localhost:5000/request/${id}`, foodData, {
+        headers: { Authorization: `Bearer ${authToken}` },
+    });
+    return res.data;
+};
 
 const FoodDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { user, authToken } = useContext(AuthContext);
-
-    const [food, setFood] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const queryClient = useQueryClient();
     const [showModal, setShowModal] = useState(false);
     const [additionalNotes, setAdditionalNotes] = useState("");
 
-    // Fetch single food details by id
-    useEffect(() => {
-        axios
-            .get(`http://localhost:5000/food/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${authToken}`,
-                },
-            })
-            .then((res) => {
-                setFood(res.data);
-                setAdditionalNotes(res.data.additionalNotes || "");
-            })
-            .catch(() => {
-                alert("Failed to fetch food details");
-                navigate("/available-foods");
-            })
-            .finally(() => setLoading(false));
-    }, [id, navigate, authToken]);
+    if (!user || !authToken) {
+        toast.warn("You must be logged in to view food details.");
+        navigate("/login");
+        return null;
+    }
 
-    // If user is not logged in, redirect to login page
-    useEffect(() => {
-        if (!user) {
-            alert("You must be logged in to view food details.");
-            navigate("/login");
-        }
-    }, [user, navigate]);
+    const { data: food, isLoading, error } = useQuery({
+        queryKey: ["food", id, authToken],
+        queryFn: fetchFoodDetails,
+        enabled: !!user && !!authToken,
+    });
 
-    if (loading) return <p>Loading...</p>;
-    if (!food) return <p>No food found.</p>;
+    const mutation = useMutation({
+        mutationFn: requestFood,
+        onMutate: async ({ foodData }) => {
+            await queryClient.cancelQueries({ queryKey: ["food", id, authToken] });
+            const previousFood = queryClient.getQueryData(["food", id, authToken]);
+            queryClient.setQueryData(["food", id, authToken], {
+                ...previousFood,
+                ...foodData,
+            });
+            return { previousFood };
+        },
+        onError: (err, variables, context) => {
+            queryClient.setQueryData(["food", id, authToken], context.previousFood);
+            toast.error(err.response?.data?.message || "Failed to request food");
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["food", id, authToken] });
+            toast.success("Food requested successfully!");
+            setShowModal(false);
+            navigate("/my-food-request");
+        },
+    });
 
-    const requestDate = new Date().toISOString();
-
-    // Handle Request Button in modal
     const handleRequest = () => {
+        const requestDate = new Date().toISOString();
         const updatedFood = {
-            ...food,
             status: "requested",
             requestedBy: user.email,
             requestDate,
             additionalNotes,
         };
-
-        axios
-            .patch(`http://localhost:5000/request/${id}`, updatedFood, {
-                headers: {
-                    Authorization: `Bearer ${authToken}`,
-                },
-            })
-            .then(() => {
-                Swal.fire({
-                    title: "Success!",
-                    text: "Food requested successfully!",
-                    icon: "success",
-                    confirmButtonText: "OK",
-                }).then(() => {
-                    setShowModal(false);
-                    navigate("/my-food-request");
-                });
-            })
-            .catch(() => {
-                Swal.fire({
-                    title: "Error!",
-                    text: "Failed to request food.",
-                    icon: "error",
-                    confirmButtonText: "Try Again",
-                });
-            });
+        mutation.mutate({ id, foodData: updatedFood, authToken });
     };
 
+    const cardVariants = {
+        hidden: { opacity: 0, y: 50 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+    };
+
+    const modalVariants = {
+        hidden: { opacity: 0, scale: 0.8 },
+        visible: { opacity: 1, scale: 1, transition: { duration: 0.3 } },
+    };
+
+    if (isLoading) return <p className="text-center mt-10">Loading...</p>;
+    if (error || !food) {
+        toast.error(error?.response?.data?.message || "Failed to fetch food details");
+        navigate("/available-foods");
+        return null;
+    }
+
     return (
-        <div className="max-w-4xl mx-auto p-6 bg-white rounded shadow-md mt-10">
-            <h2 className="text-3xl font-bold mb-4">{food.foodName}</h2>
+        <motion.div
+            className="max-w-5xl mx-auto p-6 bg-white rounded-2xl shadow-xl mt-10"
+            initial="hidden"
+            animate="visible"
+            variants={cardVariants}
+        >
+            <h2 className="text-4xl font-bold mb-6 text-green-700 text-center">
+                {food.foodName}
+            </h2>
             <img
                 src={food.foodImage}
                 alt={food.foodName}
-                className="w-full max-h-96 object-cover rounded mb-6"
+                className="w-full h-[400px] object-cover rounded-xl shadow-md mb-8"
             />
-            <p><strong>Quantity:</strong> {food.quantity}</p>
-            <p><strong>Pickup Location:</strong> {food.pickupLocation}</p>
-            <p><strong>Expiry Date:</strong> {new Date(food.expiredDate).toLocaleString()}</p>
-            <p><strong>Status:</strong> {food.status}</p>
-            <p><strong>Donor Name:</strong> {food.donorName}</p>
-            <p><strong>Donor Email:</strong> {food.donorEmail}</p>
-            <p><strong>Additional Notes:</strong> {food.additionalNotes || "None"}</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-800">
+                <p><span className="font-semibold">Quantity:</span> {food.quantity}</p>
+                <p className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">Pickup:</span> {food.pickupLocation}
+                </p>
+                <p className="flex items-center gap-2">
+                    <TimerReset className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">Expiry:</span>{" "}
+                    {new Date(food.expiredDate).toLocaleString()}
+                </p>
+                <p className="flex items-center gap-2">
+                    <BadgeCheck className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">Status:</span>
+                    <span
+                        className={`px-3 py-1 text-xs rounded-full font-semibold ${food.status === "available"
+                                ? "bg-green-100 text-green-700"
+                                : "bg-red-100 text-red-600"
+                            }`}
+                    >
+                        {food.status.toUpperCase()}
+                    </span>
+                </p>
+                <p className="flex items-center gap-2">
+                    <User2 className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">Donor:</span> {food.donorName}
+                </p>
+                <p className="flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-gray-500" />
+                    <span className="font-semibold">Email:</span> {food.donorEmail}
+                </p>
+            </div>
+
+            <p className="mt-4 text-gray-700">
+                <span className="font-semibold">Notes:</span>{" "}
+                {food.additionalNotes || "None"}
+            </p>
 
             {food.status === "available" ? (
                 <button
                     onClick={() => setShowModal(true)}
-                    className="mt-6 btn btn-primary"
+                    className="mt-8 btn bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition"
+                    disabled={mutation.isPending}
                 >
-                    Request
+                    {mutation.isPending ? "Requesting..." : "Request"}
                 </button>
             ) : (
-                <p className="mt-6 text-red-600 font-semibold">
+                <p className="mt-6 text-red-600 font-semibold text-center">
                     This food is already requested or unavailable.
                 </p>
             )}
 
             {showModal && (
-                <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50 p-4">
-                    <div className="bg-white rounded-lg p-6 w-full max-w-lg max-h-[80vh] overflow-y-auto relative">
-                        <h3 className="text-xl font-bold mb-4">Request Food</h3>
+                <motion.div
+                    className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4"
+                    initial="hidden"
+                    animate="visible"
+                    variants={modalVariants}
+                >
+                    <div className="bg-white rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-lg relative">
+                        <h3 className="text-2xl font-bold mb-4 text-center text-green-700">
+                            Request This Food
+                        </h3>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 handleRequest();
                             }}
+                            className="space-y-4"
                         >
-                            <label className="block mb-2 font-semibold">
-                                Food Name
-                                <input
-                                    type="text"
-                                    value={food.foodName}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
+                            {[
+                                { label: "Food Name", value: food.foodName },
+                                { label: "Food ID", value: food._id },
+                                { label: "Donor Name", value: food.donorName },
+                                { label: "Donor Email", value: food.donorEmail },
+                                { label: "Your Email", value: user.email },
+                                { label: "Pickup Location", value: food.pickupLocation },
+                                {
+                                    label: "Expiry Date",
+                                    value: new Date(food.expiredDate).toLocaleString(),
+                                },
+                                {
+                                    label: "Request Date",
+                                    value: new Date().toLocaleString(),
+                                },
+                            ].map((item, idx) => (
+                                <div key={idx}>
+                                    <label className="block text-sm font-medium mb-1">
+                                        {item.label}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={item.value}
+                                        readOnly
+                                        className="input input-bordered w-full cursor-not-allowed"
+                                    />
+                                </div>
+                            ))}
 
-                            <label className="block mb-2 font-semibold">
-                                Food Image
-                                <img
-                                    src={food.foodImage}
-                                    alt={food.foodName}
-                                    className="w-full h-40 object-cover rounded mb-2"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Food ID
-                                <input
-                                    type="text"
-                                    value={food._id}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Donator Email
-                                <input
-                                    type="email"
-                                    value={food.donorEmail}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Donator Name
-                                <input
-                                    type="text"
-                                    value={food.donorName}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Your Email
-                                <input
-                                    type="email"
-                                    value={user.email}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Request Date
-                                <input
-                                    type="text"
-                                    value={new Date(requestDate).toLocaleString()}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Pickup Location
-                                <input
-                                    type="text"
-                                    value={food.pickupLocation}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Expiry Date
-                                <input
-                                    type="text"
-                                    value={new Date(food.expiredDate).toLocaleString()}
-                                    readOnly
-                                    className="input input-bordered w-full cursor-not-allowed"
-                                />
-                            </label>
-
-                            <label className="block mb-2 font-semibold">
-                                Additional Notes
+                            <div>
+                                <label className="block text-sm font-medium mb-1">
+                                    Additional Notes
+                                </label>
                                 <textarea
                                     value={additionalNotes}
                                     onChange={(e) => setAdditionalNotes(e.target.value)}
                                     className="textarea textarea-bordered w-full"
                                     placeholder="Add your notes here..."
                                 />
-                            </label>
+                            </div>
 
-                            <div className="flex justify-end gap-4 mt-4">
+                            <div className="flex justify-end gap-3 pt-4">
                                 <button
                                     type="button"
                                     onClick={() => setShowModal(false)}
@@ -229,15 +234,19 @@ const FoodDetails = () => {
                                 >
                                     Cancel
                                 </button>
-                                <button type="submit" className="btn btn-primary">
-                                    Request
+                                <button
+                                    type="submit"
+                                    className="btn bg-green-500 hover:bg-green-600 text-white"
+                                    disabled={mutation.isPending}
+                                >
+                                    {mutation.isPending ? "Requesting..." : "Confirm Request"}
                                 </button>
                             </div>
                         </form>
                     </div>
-                </div>
+                </motion.div>
             )}
-        </div>
+        </motion.div>
     );
 };
 
