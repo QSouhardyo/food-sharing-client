@@ -13,69 +13,65 @@ const MyFoodRequest = () => {
 
         axios
             .get(`http://localhost:5000/my-food-request?email=${user.email}`, {
-                headers: {
-                    Authorization: `Bearer ${authToken}`,
-                },
+                headers: { Authorization: `Bearer ${authToken}` },
             })
-            .then((res) => {
-                setRequestedFoods(res.data);
-            })
-            .catch((err) => {
-                // console.error("Failed to fetch requested foods:", err);
-            })
+            .then((res) => setRequestedFoods(res.data))
+            .catch(() => { })
             .finally(() => setLoading(false));
     }, [user, authToken]);
 
-    if (loading) return <p className="text-center mt-10">Loading your requests...</p>;
+    if (loading)
+        return <p className="text-center mt-10 text-lg text-gray-600">Loading your requests...</p>;
 
     if (!requestedFoods.length)
-        return <p className="text-center mt-10">You have no food requests yet.</p>;
+        return <p className="text-center mt-10 text-lg text-gray-600">You have no food requests yet.</p>;
 
     return (
-        <div className="max-w-6xl mx-auto p-6">
-            <h2 className="text-3xl font-bold mb-6 text-center">My Food Requests</h2>
+        <div className="max-w-7xl mx-auto p-6">
+            <h2 className="text-3xl font-extrabold mb-6 text-center text-green-800">My Food Requests</h2>
 
-            <div className="overflow-x-auto">
-                <table className="table-auto w-full border-collapse border border-gray-300">
-                    <thead>
-                        <tr className="bg-gray-100">
-                            <th className="border border-gray-300 px-4 py-2">Food Image</th>
-                            <th className="border border-gray-300 px-4 py-2">Food ID</th>
-                            <th className="border border-gray-300 px-4 py-2">Food Name</th>
-                            <th className="border border-gray-300 px-4 py-2">Donor Name</th>
-                            <th className="border border-gray-300 px-4 py-2">Donator Email</th>
-                            <th className="border border-gray-300 px-4 py-2">User Email</th>
-                            <th className="border border-gray-300 px-4 py-2">Pickup Location</th>
-                            <th className="border border-gray-300 px-4 py-2">Expire Date</th>
-                            <th className="border border-gray-300 px-4 py-2">Request Date</th>
-                            <th className="border border-gray-300 px-4 py-2">Additional Notes</th>
+            <div className="overflow-x-auto rounded-lg shadow-lg border border-green-300">
+                <table className="min-w-[900px] w-full border-collapse text-left">
+                    <thead className="bg-gradient-to-r from-green-200 to-green-300 text-green-900">
+                        <tr>
+                            <th className="p-4 rounded-tl-lg border border-green-300">Food Image</th>
+                            <th className="p-4 border border-green-300">Food ID</th>
+                            <th className="p-4 border border-green-300">Food Name</th>
+                            <th className="p-4 border border-green-300">Donor Name</th>
+                            <th className="p-4 border border-green-300">Donor Email</th>
+                            <th className="p-4 border border-green-300">User Email</th>
+                            <th className="p-4 border border-green-300">Pickup Location</th>
+                            <th className="p-4 border border-green-300">Expire Date</th>
+                            <th className="p-4 border border-green-300">Request Date</th>
+                            <th className="p-4 rounded-tr-lg border border-green-300">Additional Notes</th>
                         </tr>
                     </thead>
                     <tbody>
                         {requestedFoods.map((food) => (
-                            <tr key={food._id} className="hover:bg-gray-50">
-                                <td className="border border-gray-300 px-4 py-2">
+                            <tr
+                                key={food._id}
+                                className="hover:bg-green-50 transition-colors duration-200 border-b border-green-100"
+                            >
+                                <td className="p-3 border border-green-300">
                                     <img
                                         src={food.foodImage}
                                         alt={food.foodName}
-                                        className="w-16 h-16 object-cover rounded"
+                                        className="w-16 h-16 object-cover rounded shadow"
                                     />
                                 </td>
-                                <td className="border border-gray-300 px-4 py-2">{food._id}</td>
-                                <td className="border border-gray-300 px-4 py-2">{food.foodName}</td>
-                                <td className="border border-gray-300 px-4 py-2">{food.donorName}</td>
-                                <td className="border border-gray-300 px-4 py-2">{food.donorEmail}</td>
-                                <td className="border border-gray-300 px-4 py-2">{food.requestedBy}</td>
-                                <td className="border border-gray-300 px-4 py-2">{food.pickupLocation}</td>
-                                <td className="border border-gray-300 px-4 py-2">
-                                    {new Date(food.expiredDate).toLocaleString()}
+                                <td className="p-3 border border-green-300 font-mono text-sm">{food._id}</td>
+                                <td className="p-3 border border-green-300 font-semibold">{food.foodName}</td>
+                                <td className="p-3 border border-green-300">{food.donorName}</td>
+                                <td className="p-3 border border-green-300 truncate max-w-[150px]">{food.donorEmail}</td>
+                                <td className="p-3 border border-green-300 truncate max-w-[150px]">{food.requestedBy}</td>
+                                <td className="p-3 border border-green-300">{food.pickupLocation}</td>
+                                <td className="p-3 border border-green-300 whitespace-nowrap">
+                                    {new Date(food.expiredDate).toLocaleDateString()}
                                 </td>
-                                <td className="border border-gray-300 px-4 py-2">
-                                    {new Date(food.requestDate).toLocaleString()}
+                                <td className="p-3 border border-green-300 whitespace-nowrap">
+                                    {new Date(food.requestDate).toLocaleDateString()}
                                 </td>
-                                <td className="border border-gray-300 px-4 py-2">
-                                    {food.additionalNotes || "-"}
-                                </td>
+                                <td className="p-3 border border-green-300">{food.additionalNotes || "-"}</td>
                             </tr>
                         ))}
                     </tbody>

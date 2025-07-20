@@ -20,7 +20,7 @@ const Banner = () => {
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
                         <button className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-6 py-3 rounded-full shadow-md transition duration-300">
-                            🍱 Get Started
+                            Get Started
                         </button>
                         <button className="bg-white border border-emerald-500 text-emerald-600 hover:bg-emerald-50 font-semibold px-6 py-3 rounded-full shadow-md transition duration-300">
                             Learn More
