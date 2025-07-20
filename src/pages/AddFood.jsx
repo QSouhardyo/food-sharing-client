@@ -32,7 +32,7 @@ const AddFood = () => {
             status: "available",
         };
 
-        axios.post("http://localhost:5000/add-food", foodData, {
+        axios.post("https://food-sharing-server-kappa-bice.vercel.app/add-food", foodData, {
             headers: {
                 Authorization: `Bearer ${authToken}`,
             },

@@ -15,14 +15,14 @@ import {
 
 const fetchFoodDetails = async ({ queryKey }) => {
     const [, id, authToken] = queryKey;
-    const res = await axios.get(`http://localhost:5000/food/${id}`, {
+    const res = await axios.get(`https://food-sharing-server-kappa-bice.vercel.app/food/${id}`, {
         headers: { Authorization: `Bearer ${authToken}` },
     });
     return res.data;
 };
 
 const requestFood = async ({ id, foodData, authToken }) => {
-    const res = await axios.patch(`http://localhost:5000/request/${id}`, foodData, {
+    const res = await axios.patch(`https://food-sharing-server-kappa-bice.vercel.app/request/${id}`, foodData, {
         headers: { Authorization: `Bearer ${authToken}` },
     });
     return res.data;
@@ -131,8 +131,8 @@ const FoodDetails = () => {
                     <span className="font-semibold">Status:</span>
                     <span
                         className={`px-3 py-1 text-xs rounded-full font-semibold ${food.status === "available"
-                                ? "bg-green-100 text-green-700"
-                                : "bg-red-100 text-red-600"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-600"
                             }`}
                     >
                         {food.status.toUpperCase()}

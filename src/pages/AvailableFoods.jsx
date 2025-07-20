@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 
 const fetchAvailableFoods = async ({ queryKey }) => {
     const [, searchText] = queryKey;
-    const res = await axios.get('http://localhost:5000/available-foods');
+    const res = await axios.get('https://food-sharing-server-kappa-bice.vercel.app/available-foods');
     if (searchText) {
         return res.data.filter(food =>
             food.foodName.toLowerCase().includes(searchText.toLowerCase())

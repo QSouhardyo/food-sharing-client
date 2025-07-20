@@ -7,7 +7,7 @@ const Featured = () => {
     const [featured, setFeatured] = useState([]);
 
     useEffect(() => {
-        axios.get('http://localhost:5000/featured-foods')
+        axios.get('featured-foods')
             .then(res => setFeatured(res.data))
             .catch(err => console.error("Failed to fetch featured foods", err));
     }, []);

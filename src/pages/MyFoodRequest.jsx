@@ -12,7 +12,7 @@ const MyFoodRequest = () => {
         setLoading(true);
 
         axios
-            .get(`http://localhost:5000/my-food-request?email=${user.email}`, {
+            .get(`https://food-sharing-server-kappa-bice.vercel.app/my-food-request?email=${user.email}`, {
                 headers: { Authorization: `Bearer ${authToken}` },
             })
             .then((res) => setRequestedFoods(res.data))

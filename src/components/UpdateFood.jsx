@@ -18,7 +18,7 @@ const UpdateFood = () => {
     });
 
     useEffect(() => {
-        axios.get(`http://localhost:5000/food/${id}`)
+        axios.get(`https://food-sharing-server-kappa-bice.vercel.app/food/${id}`)
             .then(res => {
                 setFoodData(res.data);
                 setFormData({
@@ -50,7 +50,7 @@ const UpdateFood = () => {
         const updatedFood = { ...formData };
 
         try {
-            await axios.put(`http://localhost:5000/food/${id}`, updatedFood);
+            await axios.put(`https://food-sharing-server-kappa-bice.vercel.app/food/${id}`, updatedFood);
             Swal.fire({
                 icon: 'success',
                 title: 'Food Updated',

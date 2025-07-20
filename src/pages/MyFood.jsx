@@ -13,7 +13,7 @@ const MyFood = () => {
 
     useEffect(() => {
         if (user?.email) {
-            axios.get(`http://localhost:5000/my-foods?email=${user.email}`, {
+            axios.get(`https://food-sharing-server-kappa-bice.vercel.app/my-foods?email=${user.email}`, {
                 headers: { Authorization: `Bearer ${authToken}` }
             })
                 .then(res => setMyFoods(res.data))
@@ -34,7 +34,7 @@ const MyFood = () => {
 
         if (result.isConfirmed) {
             try {
-                await axios.delete(`http://localhost:5000/foods/${id}`, {
+                await axios.delete(`https://food-sharing-server-kappa-bice.vercel.app/foods/${id}`, {
                     headers: { Authorization: `Bearer ${authToken}` }
                 });
                 setMyFoods(myFoods.filter(food => food._id !== id));
