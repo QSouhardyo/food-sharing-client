@@ -1,12 +1,36 @@
-# React + Vite
+FoodShare
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Project Purpose  
+FoodShare is a community-based platform where users can share surplus food with those in need. Donors can add available food, and recipients can request food before it expires — helping reduce food waste and support the community.
 
-Currently, two official plugins are available:
+Live URL  
+https://scic-test.web.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Key Features  
+- Firebase Authentication (Email/Password and Google)
+- JWT-based secure route protection
+- Add, update, and delete food items
+- Food request system with status change
+- Available Foods filtering, sorting, and layout toggle
+- Responsive UI with Tailwind CSS and DaisyUI
+- Framer Motion animations
+- TanStack Query for efficient data fetching and caching
+- Toast notifications for user feedback
 
-## Expanding the ESLint configuration
+NPM Packages Used  
+- React Router
+- Tailwind CSS
+- DaisyUI
+- Framer Motion
+- Axios
+- React Toastify
+- React Icons
+- React Hot Toast
+- Lottie React
+- Lucide React
+- Sweetalert2
+- Firebase
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+
+
