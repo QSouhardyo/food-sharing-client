@@ -21,7 +21,7 @@ const AuthProvider = ({ children }) => {
     const createUser = async (email, password) => {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            return userCredential; // Token will be handled in onAuthStateChanged
+            return userCredential;
         } catch (error) {
             console.error("Create user error:", error.code, error.message);
             throw error;
@@ -32,7 +32,7 @@ const AuthProvider = ({ children }) => {
     const signIn = async (email, password) => {
         try {
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            return userCredential; // Token will be handled in onAuthStateChanged
+            return userCredential;
         } catch (error) {
             console.error("Sign in error:", error.code, error.message);
             throw error;
@@ -44,7 +44,7 @@ const AuthProvider = ({ children }) => {
     const googleSignIn = async () => {
         try {
             const userCredential = await signInWithPopup(auth, googleProvider);
-            return userCredential; // Token will be handled in onAuthStateChanged
+            return userCredential;
         } catch (error) {
             console.error("Google sign-in error:", error.code, error.message);
             throw error;
@@ -78,7 +78,7 @@ const AuthProvider = ({ children }) => {
         }
     };
 
-    // Monitor auth state with debounced token fetching
+
     useEffect(() => {
         let isMounted = true;
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -86,7 +86,7 @@ const AuthProvider = ({ children }) => {
 
             try {
                 if (currentUser) {
-                    const token = await currentUser.getIdToken(true); // Force refresh token
+                    const token = await currentUser.getIdToken(true);
                     localStorage.setItem("authToken", token);
                     setAuthToken(token);
                     setUser(currentUser);
