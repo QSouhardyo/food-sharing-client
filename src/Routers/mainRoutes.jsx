@@ -16,7 +16,6 @@ const mainRoutes = createBrowserRouter([
     {
         path: "/",
         element: <RootLayout></RootLayout>,
-        errorElement: <Error></Error>,
         children: [
             {
                 path: "/",
@@ -65,7 +64,10 @@ const mainRoutes = createBrowserRouter([
                 path: "registration",
                 element: <Register></Register>,
             },
-            {},
+            {
+                path: "/*",
+                element: <Error></Error>
+            }
         ],
     },
 ]);
