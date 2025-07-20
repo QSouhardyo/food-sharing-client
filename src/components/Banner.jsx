@@ -6,7 +6,7 @@ const Banner = () => {
         <section className="bg-gradient-to-r rounded-3xl from-lime-100 to-emerald-100 py-12">
             <div className="container mx-auto flex flex-col-reverse md:flex-row items-center justify-between px-6 md:px-10">
 
-                {/* Text Content */}
+
                 <div className="text-center md:text-left space-y-6 max-w-xl">
                     <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-emerald-700">
                         Share <span className="text-orange-500">Surplus Food</span>,
@@ -28,7 +28,7 @@ const Banner = () => {
                     </div>
                 </div>
 
-                {/* Lottie Animation */}
+
                 <div className="w-full md:w-1/2 max-w-md mb-10 md:mb-0">
                     <Lottie animationData={animation} loop={true} />
                 </div>

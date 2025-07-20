@@ -36,8 +36,8 @@ const FoodCard = ({ food }) => {
             <div className="mt-3">
                 <span
                     className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${status === 'available'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-orange-100 text-orange-700'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-orange-100 text-orange-700'
                         }`}
                 >
                     {status.toUpperCase()}
@@ -45,7 +45,7 @@ const FoodCard = ({ food }) => {
             </div>
             <Link
                 to={`/food/${_id}`}
-                className="mt-auto inline-flex items-center justify-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-xl hover:bg-blue-700 transition-all duration-200 ease-in-out text-sm font-medium mt-5"
+                className=" inline-flex items-center justify-center gap-2 bg-blue-600 text-white py-2 px-4 rounded-xl hover:bg-blue-700 transition-all duration-200 ease-in-out text-sm font-medium mt-5"
             >
                 <Info className="w-4 h-4" />
                 View Details
