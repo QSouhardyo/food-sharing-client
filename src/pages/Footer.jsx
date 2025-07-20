@@ -5,7 +5,7 @@ const Footer = () => {
         <footer className="bg-gray-900 mt-10 text-gray-300 py-10">
             <div className="max-w-7xl mx-auto  px-6 md:px-12 flex flex-col md:flex-row justify-between items-center md:items-start space-y-8 md:space-y-0">
 
-                {/* Logo and Description */}
+
                 <div className="md:w-1/3 text-center md:text-left">
                     <h1 className="text-2xl font-bold text-green-400 mb-3">FoodShare</h1>
                     <p className="text-gray-400">
@@ -13,7 +13,7 @@ const Footer = () => {
                     </p>
                 </div>
 
-                {/* Quick Links */}
+
                 <div className="md:w-1/3 grid grid-cols-2 gap-6 text-center md:text-left">
                     <div>
                         <h3 className="font-semibold mb-3 text-white">Quick Links</h3>
@@ -35,7 +35,6 @@ const Footer = () => {
                     </div>
                 </div>
 
-                {/* Social & Contact */}
                 <div className="md:w-1/3 text-center md:text-left">
                     <h3 className="font-semibold mb-3 text-white">Get in Touch</h3>
                     <p>Email: <a href="mailto:support@foodshare.com" className="text-green-400 hover:underline">support@foodshare.com</a></p>
