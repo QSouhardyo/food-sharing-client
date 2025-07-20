@@ -7,7 +7,7 @@ const Featured = () => {
     const [featured, setFeatured] = useState([]);
 
     useEffect(() => {
-        axios.get('featured-foods')
+        axios.get('https://food-sharing-server-kappa-bice.vercel.app/featured-foods')
             .then(res => setFeatured(res.data))
             .catch(err => console.error("Failed to fetch featured foods", err));
     }, []);
